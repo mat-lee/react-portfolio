@@ -24,72 +24,76 @@ export class AudioSystem {
   // played back identically every time. On top of that, every call also
   // gets a small random jitter of its own, so even the SAME crane doesn't
   // sound exactly identical twice.
-  playShimmer(pitch = 1) {
+  // The 2nd arg lets callers override the synth recipe's constants — used
+  // by the SFX lab page (pages/SfxLab.jsx) to audition variants live. Real
+  // call sites never pass it, so defaults here must stay in lockstep with
+  // the original hardcoded values.
+  playShimmer(pitch = 1, { waveform = "sine", freqStart = 1200, freqEnd = 2400, duration = 0.2, peakGain = 0.02, jitter = true } = {}) {
     if (!this.enabled) return;
     this.init();
     if (!this.context) return;
-    const p = pitch * (0.97 + Math.random() * 0.06);
+    const p = pitch * (jitter ? 0.97 + Math.random() * 0.06 : 1);
 
     // High-pitched crystalline paper shimmer
     const ctx = this.context;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(1200 * p, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(2400 * p, ctx.currentTime + 0.1);
+    osc.type = waveform;
+    osc.frequency.setValueAtTime(freqStart * p, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd * p, ctx.currentTime + 0.1);
 
     gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.02, ctx.currentTime + 0.02);
+    gain.gain.linearRampToValueAtTime(peakGain, ctx.currentTime + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
 
     osc.start();
-    osc.stop(ctx.currentTime + 0.2);
+    osc.stop(ctx.currentTime + duration);
   }
 
-  playTug(pitch = 1) {
+  playTug(pitch = 1, { waveform = "sawtooth", freqStart = 100, freqEnd = 40, filterFreq = 500, duration = 0.15, peakGain = 0.05, jitter = true } = {}) {
     if (!this.enabled) return;
     this.init();
     if (!this.context) return;
-    const p = pitch * (0.97 + Math.random() * 0.06);
+    const p = pitch * (jitter ? 0.97 + Math.random() * 0.06 : 1);
 
     // String tension / paper creak
     const ctx = this.context;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(100 * p, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(40 * p, ctx.currentTime + 0.1);
+    osc.type = waveform;
+    osc.frequency.setValueAtTime(freqStart * p, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd * p, ctx.currentTime + 0.1);
 
     gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 0.02);
+    gain.gain.linearRampToValueAtTime(peakGain, ctx.currentTime + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
 
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = 500 * p;
+    filter.frequency.value = filterFreq * p;
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
 
     osc.start();
-    osc.stop(ctx.currentTime + 0.15);
+    osc.stop(ctx.currentTime + duration);
   }
 
-  playFly(pitch = 1) {
+  playFly(pitch = 1, { freqStart = 800, freqEnd = 4000, filterQ = 0.5, duration = 0.5, peakGain = 0.15, jitter = true } = {}) {
     if (!this.enabled) return;
     this.init();
     if (!this.context) return;
-    const p = pitch * (0.97 + Math.random() * 0.06);
+    const p = pitch * (jitter ? 0.97 + Math.random() * 0.06 : 1);
 
     // Airy paper swoosh
     const ctx = this.context;
-    const bufferSize = ctx.sampleRate * 0.5;
+    const bufferSize = ctx.sampleRate * duration;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
@@ -101,14 +105,14 @@ export class AudioSystem {
 
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(800 * p, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(4000 * p, ctx.currentTime + 0.4);
-    filter.Q.value = 0.5;
+    filter.frequency.setValueAtTime(freqStart * p, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(freqEnd * p, ctx.currentTime + duration * 0.8);
+    filter.Q.value = filterQ;
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.1);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    gain.gain.linearRampToValueAtTime(peakGain, ctx.currentTime + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
 
     noise.connect(filter);
     filter.connect(gain);
@@ -117,17 +121,17 @@ export class AudioSystem {
     noise.start();
   }
 
-  playUnfold() {
+  playUnfold(pitch = 1, { bursts = 5, gap = 0.1, tapDuration = 0.05, peakGain = 0.05 } = {}) {
     if (!this.enabled) return;
     this.init();
     if (!this.context) return;
 
     // A quick burst of paper-crinkle taps for the kami transition's start.
     const ctx = this.context;
-    for (let j = 0; j < 5; j++) {
-      const startTime = ctx.currentTime + j * 0.1;
+    for (let j = 0; j < bursts; j++) {
+      const startTime = ctx.currentTime + j * gap;
 
-      const bufferSize = ctx.sampleRate * 0.05;
+      const bufferSize = ctx.sampleRate * tapDuration;
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
@@ -139,12 +143,12 @@ export class AudioSystem {
 
       const filter = ctx.createBiquadFilter();
       filter.type = "highpass";
-      filter.frequency.value = 1000 + Math.random() * 1000;
+      filter.frequency.value = (1000 + Math.random() * 1000) * pitch;
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, startTime);
-      gain.gain.linearRampToValueAtTime(0.05, startTime + 0.01);
-      gain.gain.linearRampToValueAtTime(0, startTime + 0.05);
+      gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.01);
+      gain.gain.linearRampToValueAtTime(0, startTime + tapDuration);
 
       noise.connect(filter);
       filter.connect(gain);

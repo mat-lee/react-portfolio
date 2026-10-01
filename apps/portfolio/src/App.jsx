@@ -18,6 +18,7 @@ import { Contact, CONTACT_LINKS } from "./pages/Contact";
 import { ArrowLeft } from "lucide-react";
 import { WriteupsIndex } from "./pages/writeups/WriteupsIndex";
 import { WriteupsPost } from "./pages/writeups/WriteupsPost";
+import { SfxLab } from "./pages/SfxLab";
 import { useIsMobile } from "./lib/useIsMobile";
 
 // Shelved, not deleted: KamiTransition/triggerKami/TransitionProvider below
@@ -165,6 +166,10 @@ function AppContent() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/writeups" element={<WriteupsIndex />} />
                 <Route path="/writeups/*" element={<WriteupsPost />} />
+                {/* Dev-only sound tuning panel — import.meta.env.DEV is
+                    statically false in the prod build, so Rollup dead-code-
+                    eliminates this route (and the SfxLab import) entirely. */}
+                {import.meta.env.DEV && <Route path="/sfx-lab" element={<SfxLab />} />}
               </Routes>
             </motion.div>
           </AnimatePresence>
