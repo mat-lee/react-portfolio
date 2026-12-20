@@ -22,8 +22,7 @@
     "github": "https://github.com/mat-lee/tetris-reinforcement-learning",
     "writeups": [
       "tetris-local-minima",
-      "tetris-move-generation",
-      "tetris-reshaping-policy"
+      "tetris-move-generation"
     ]
   },
   {

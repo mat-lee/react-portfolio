@@ -10,11 +10,5 @@
     "projectId": "tetris-rl",
     "title": "Investigating a Local Minimum",
     "url": "/writeups/tetris/local-minima"
-  },
-  {
-    "id": "tetris-reshaping-policy",
-    "projectId": "tetris-rl",
-    "title": "Reshaping Policy",
-    "url": "/writeups/tetris/reshaping-policy"
   }
 ]
