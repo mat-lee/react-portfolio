@@ -1,12 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ExternalLink, Github, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Github, FileText } from "lucide-react";
 import { Tetrahedron } from "../components/Tetrahedron";
 import { useDocumentMeta } from "../lib/useDocumentMeta";
 import projectsData from "../data/projects.json";
 import writeupsData from "../data/writeups.json";
 
 const ACCENTS = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981"];
+
+// `minor: true` projects get a one-line mention at the bottom instead of a card.
+const featured = projectsData.filter((p) => !p.minor);
+const minor = projectsData.filter((p) => p.minor);
 
 function statusColor(status = "") {
   const s = status.toLowerCase();
@@ -41,7 +45,7 @@ export function Projects() {
         <p className="text-slate-500 dark:text-slate-400 mb-10">A few things I've built and iterated on.</p>
 
         <ul className="space-y-10">
-          {projectsData.map((project, i) => {
+          {featured.map((project, i) => {
             const projectWriteups = writeupsData.filter((writeup) => project.writeups?.includes(writeup.id));
             return (
               <motion.li
@@ -87,24 +91,11 @@ export function Projects() {
                 <p className="text-slate-600 dark:text-slate-400 mt-1 ml-9">{project.summary}</p>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 mt-3 ml-9">
-                  <div className="flex flex-wrap gap-2">
-                    {(project.tags || []).map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-400"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {projectWriteups.map((writeup) => (
-                      <a
-                        key={writeup.id}
-                        href={writeup.url}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-400 hover:border-slate-400 dark:hover:border-slate-600 transition-colors"
-                      >
-                        <FileText className="w-3 h-3" /> {writeup.title}
-                      </a>
-                    ))}
+                  {/* Tags are plain mono text (same treatment as the Simple
+                      page's skills line) so they read as metadata, not as
+                      something clickable like the writeup links below. */}
+                  <div className="font-mono text-[13px] text-slate-500 dark:text-slate-400">
+                    {(project.tags || []).join(" · ")}
                   </div>
                   {project.status && (
                     <span className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 shrink-0">
@@ -116,10 +107,67 @@ export function Projects() {
                     </span>
                   )}
                 </div>
+
+                {projectWriteups.length > 0 && (
+                  <ul
+                    className="mt-4 ml-9 pl-4 border-l-2 space-y-1.5"
+                    style={{ borderColor: ACCENTS[i % ACCENTS.length] }}
+                  >
+                    {projectWriteups.map((writeup) => (
+                      <li key={writeup.id}>
+                        <a
+                          href={writeup.url}
+                          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                          {writeup.title}
+                          <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </motion.li>
             );
           })}
         </ul>
+
+        {minor.length > 0 && (
+          <div className="mt-14 pt-6 border-t border-slate-200 dark:border-slate-800">
+            <h2 className="text-[13px] uppercase tracking-[0.08em] font-semibold text-slate-500 dark:text-slate-400 mb-3">
+              Smaller experiments
+            </h2>
+            <ul className="space-y-2 text-sm">
+              {minor.map((project) => (
+                <li key={project.id} className="text-slate-500 dark:text-slate-400">
+                  <a
+                    href={project.link || project.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                  >
+                    {project.title}
+                  </a>
+                  {" — "}
+                  {project.summary}
+                  {project.link && project.github && (
+                    <>
+                      {" "}
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                      >
+                        GitHub
+                      </a>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </motion.div>
     </div>
   );

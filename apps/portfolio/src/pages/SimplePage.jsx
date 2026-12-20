@@ -72,7 +72,7 @@ export function SimplePage() {
             Projects
           </h2>
           <ul className="list-none m-0 p-0 space-y-7">
-            {projectsData.map((project) => (
+            {projectsData.filter((p) => !p.minor).map((project) => (
               <li key={project.id}>
                 <h3 className="text-[17px] font-semibold mb-1">{project.title}</h3>
                 <p className="text-slate-700 dark:text-slate-300 text-[15px] leading-relaxed mb-1.5">
@@ -93,6 +93,19 @@ export function SimplePage() {
               </li>
             ))}
           </ul>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-6 mb-0">
+            Smaller experiments:{" "}
+            {projectsData
+              .filter((p) => p.minor)
+              .map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 && ", "}
+                  <a href={p.link || p.github} target="_blank" rel="noreferrer" className="text-blue-700 dark:text-blue-400 hover:underline">
+                    {p.title}
+                  </a>
+                </span>
+              ))}
+          </p>
         </section>
         <hr className="border-t border-slate-200 dark:border-slate-800 mb-10" />
 

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "traffic-prediction",
+    "title": "Traffic Accident Severity Prediction",
+    "summary": "A lightweight ML app that predicts traffic accident severity using weather, time, and location features; includes a fast user demo.",
+    "link": "https://mat-lee-traffic-demo.streamlit.app/",
+    "linkText": "Demo",
+    "github": "https://github.com/mat-lee/traffic-demo",
+    "tags": [
+      "Pandas",
+      "Scikit-learn",
+      "Streamlit",
+      "Data Analysis"
+    ],
+    "status": "Public interactive app",
+    "writeups": []
+  }
+]
